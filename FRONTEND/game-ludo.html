@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MEODA-17 | Ludo Game (2P)</title>
+  <link rel="stylesheet" href="style/style.css" />
+  <link rel="stylesheet" href="style/game-ludo.css" />
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">MEODA-17</div>
+    <div class="navbar-links">
+      <a href="index.html">Home</a>
+      <a href="friend-list.html">Friend</a>
+      <a href="banner.html">Games</a>
+      <a href="wallet.html">Wallet</a>
+      <a href="custom-room.html">Custom</a>
+      <a href="about.html">About</a>
+      <a href="profile.html" class="active">Profile</a>
+      <a href="notification.html">Notifications</a>
+    </div>
+  </nav>
+
+  <main class="game-container">
+    <h1>🎲 Ludo (2 Player)</h1>
+
+    <div class="players-status">
+      <div class="player-card" id="player1">
+        <h3>🟢 Player 1</h3>
+        <p>Status: Waiting...</p>
+      </div>
+      <div class="player-card" id="player2">
+        <h3>🔴 Player 2</h3>
+        <p>Status: Waiting...</p>
+      </div>
+    </div>
+
+    <div class="ludo-board">
+      <img src="assets/ludo-1.png" alt="Ludo Board" class="board-image"/>
+    </div>
+
+    <div class="game-actions">
+      <button class="btn-primary">🎲 Roll Dice</button>
+      <p class="turn-indicator">Current Turn: Player 1</p>
+    </div>
+  </main>
+
+
+  <footer>
+    <p>&copy; 2025 MEODA-17. All rights reserved.</p>
+  </footer>
+
+  <script src="js/ludo.js"></script>
+</body>
+</html>

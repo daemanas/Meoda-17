@@ -1,0 +1,62 @@
+.game-container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+}
+.game-container h1{
+  margin-top: 40px;
+}
+.players-status {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 20px;
+}
+
+.player-card {
+  background-color: #252947;
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+  width: 40%;
+}
+
+.ludo-board {
+  margin: 20px auto;
+  width: 100%;
+  max-width: 500px;
+}
+
+.board-image {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.15);
+}
+
+.btn-primary {
+  background-color: #00ffc3;
+  color: #000;
+  border: none;
+  padding: 14px 30px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 8px;
+
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: #00e0b0;
+  transform: scale(1.05);
+}
+
+
+.game-actions {
+  margin-top: 20px;
+}
+
+.turn-indicator {
+  margin-top: 10px;
+  font-weight: bold;
+}

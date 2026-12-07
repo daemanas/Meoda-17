@@ -1,0 +1,181 @@
+/* body {
+  font-family: Arial, sans-serif;
+  background-color: #f2f2f2;
+  margin: 0;
+  padding: 0;
+ 
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.container {
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+  width: 350px;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+input[type="number"] {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background-color: #0b5ed7;
+  border: none;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0a53be;
+} */
+
+
+
+
+
+
+
+
+
+ওই/* ======= Base Styling ======= */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f4f6fa;
+  color: #333;
+}
+
+/* ======= Navbar ======= */
+/*.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #20232a;
+  padding: 15px 30px;
+  color: white;
+}
+
+.navbar-brand {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.navbar-links a {
+  color: #ccc;
+  text-decoration: none;
+  margin-left: 20px;
+  transition: color 0.3s ease;
+}
+
+.navbar-links a:hover,
+.navbar-links a.active {
+  color: #ffffff;
+}
+*/
+/* ======= Wallet Container ======= */
+.wallet-container {
+  max-width: 500px;
+  margin: 60px auto;
+  padding: 30px;
+  background-color: #1d333e;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  margin-top: 150px;
+}
+
+.wallet-container h2 {
+  margin-bottom: 25px;
+  color: #fff;
+}
+
+/* ======= Form ======= */
+input[type="number"] {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  margin-bottom: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  transition: border-color 0.3s ease;
+}
+
+input[type="number"]:focus {
+  border-color: #0b5ed7;
+  outline: none;
+}
+
+/* ======= Button ======= */
+.btn-primary {
+  width: 100%;
+  background-color: #0b5ed7;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.btn-primary:hover {
+  background-color: #094bb7;
+}
+
+/* ======= Payment Status ======= */
+#payment-status {
+  margin-top: 15px;
+  font-weight: 500;
+  color: green;
+}
+
+/* ======= Footer ======= */
+/* footer {
+  margin-top: 40px;
+  text-align: center;
+  padding: 15px 0;
+  font-size: 14px;
+  background-color: #f0f0f0;
+  color: #777;
+} */
+
+/* ======= Responsive Design ======= */
+@media (max-width: 500px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .navbar-links {
+    margin-top: 10px;
+  }
+
+  .navbar-links a {
+    display: block;
+    margin: 5px 0;
+  }
+
+  .wallet-container {
+    margin: 30px 20px;
+    padding: 20px;
+  }
+}

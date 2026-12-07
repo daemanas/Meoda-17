@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add Money | MEODA-17</title>
+  <link rel="stylesheet" href="style/style.css">
+  <link rel="stylesheet" href="style/add-money.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">MEODA-17</div>
+    <div class="navbar-links">
+      <a href="index.html">Home</a>
+      <a href="friend-list.html">Friend</a>
+      <a href="banner.html">Games</a>
+      <a href="wallet.html">Wallet</a>
+      <a href="custom-room.html">Custom</a>
+      <a href="about.html">About</a>
+      <a href="profile.html" class="active">Profile</a>
+      <a href="notification.html">Notifications</a>
+    </div>
+  </nav>
+
+  <main class="wallet-container">
+    <h2>💰 Add Money to Wallet</h2>
+    <form id="add-money-form">
+      <input type="number" id="amount" placeholder="Enter amount (₹)" required min="1" />
+      <div class="minimum-amound">Minimum amound 30(₹)</div>
+      <br>
+      <button type="submit" class="btn-primary">Proceed to Pay</button>
+    </form>
+    <p id="payment-status"></p>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 MEODA-17. All rights reserved.</p>
+  </footer>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    document.getElementById('add-money-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const amount = document.getElementById('amount').value;
+
+      const response = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount })
+      });
+
+      const order = await response.json();
+
+      const options = {
+        key: "RAZORPAY_KEY", // Replace with real Razorpay Key
+        amount: order.amount,
+        currency: "INR",
+        name: "MEODA-17",
+        description: "Wallet Recharge",
+        order_id: order.id,
+        handler: async function (response) {
+          // Optional: Verify payment backend call here
+          document.getElementById('payment-status').innerText = "✅ Payment Successful!";
+        }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
+    });
+  </script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="JS/add-money.js"></script>
+</body>
+</html>

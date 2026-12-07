@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MEODA-17 | Games</title>
+  <link rel="stylesheet" href="style/style.css"/>
+  <link rel="stylesheet" href="style/game.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">MEODA-17</div>
+    <div class="navbar-links">
+      <a href="index.html">Home</a>
+      <a href="friend-list.html">Friend</a>
+      <a href="banner.html" class="active">Games</a>
+      <a href="wallet.html">Wallet</a>
+      <a href="custom-room.html">Custom</a>
+      <a href="about.html">About</a>
+      <a href="profile.html">Profile</a>
+      <a href="notification.html">Notifications</a>
+    </div>
+  </nav>
+
+  <main class="games-page">
+    <h1>🎮 Select a Game</h1>
+
+    <div class="game-card">
+      <h2>Ludo Game</h2>
+      <button class="game-btn"> <a href="game-ludo.html"> Play Now </a></button>
+    </div>
+
+    <div class="game-card">
+      <h2>Snake Game</h2>
+      <label for="snake-mode">Select Mode:</label>
+      <select id="snake-mode">
+        <option value="free">Free</option>
+        <option value="paid">Paid</option>
+      </select>
+
+      <div id="snake-entry-fee" class="entry-fee hidden">
+        <label for="snake-fee">Entry Fee:</label>
+        <select id="snake-fee">
+          <option value="5">₹5</option>
+          <option value="10">₹10</option>
+          <option value="20">₹20</option>
+        </select>
+      </div>
+
+      <button class="game-btn"> <a href="game-snake.html"> Play Snake</a></button>
+    </div>
+
+    <div class="game-card">
+      <h2>Car Game</h2>
+      <label for="car-mode">Select Mode:</label>
+      <select id="car-mode">
+        <option value="free">Free</option>
+        <option value="paid">Paid</option>
+      </select>
+
+      <div id="car-entry-fee" class="entry-fee hidden">
+        <label for="car-fee">Entry Fee:</label>
+        <select id="car-fee">
+          <option value="5">₹5</option>
+          <option value="10">₹10</option>
+          <option value="20">₹20</option>
+        </select>
+      </div>
+
+      <button class="game-btn"><a href="game-car.html"> Play Car</a></button>
+    </div>
+
+    <div class="game-card">
+      <h2>Block Blast</h2>
+      <button class="game-btn"><a href="game-block.html"> Play Now</a></button>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 MEODA-17. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Show/hide entry fee for Snake
+    const snakeMode = document.getElementById("snake-mode");
+    const snakeEntry = document.getElementById("snake-entry-fee");
+    snakeMode.addEventListener("change", () => {
+      snakeEntry.classList.toggle("hidden", snakeMode.value === "free");
+    });
+
+    // Show/hide entry fee for Car
+    const carMode = document.getElementById("car-mode");
+    const carEntry = document.getElementById("car-entry-fee");
+    carMode.addEventListener("change", () => {
+      carEntry.classList.toggle("hidden", carMode.value === "free");
+    });
+  </script>
+</body>
+</html>

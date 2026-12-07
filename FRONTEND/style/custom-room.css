@@ -1,0 +1,148 @@
+/* .custom-room-container {
+  max-width: 700px;
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+}
+
+.custom-room-container h1,
+.custom-room-container h2 {
+  margin-bottom: 15px;
+}
+
+.create-room,
+.join-room,
+.share-room {
+  background-color: #f9f9f9;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 10px;
+  box-shadow: 0 0 8px rgba(0,0,0,0.1);
+}
+
+.create-room input,
+.join-room input,
+.share-room input,
+.create-room select {
+  width: 80%;
+  padding: 10px;
+  margin: 10px auto;
+  display: block;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+} */
+
+
+
+
+
+
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', sans-serif;
+  
+  color: white;
+  min-height: 100vh;
+}
+
+.custom-room-container {
+  max-width: 600px;
+  margin: 100px auto 50px;
+  padding: 30px;
+  background-color: #131d25;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.custom-room-container h1 {
+  font-size: 2.2rem;
+  color: #00e6ac;
+  margin-bottom: 30px;
+}
+
+.create-room,
+.join-room,
+.share-room {
+  margin-bottom: 30px;
+  padding: 20px;
+  background-color: #014d4d;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.create-room h2,
+.join-room h2,
+.share-room h2 {
+  margin-bottom: 15px;
+  color: #ffcc00;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  width: 90%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: none;
+  font-size: 20px;
+  background-color: #c8f8ff;
+}
+
+input[readonly] {
+  background-color: #f2f2f2;
+  color: #333;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.btn-primary {
+  background-color: #00cc66;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #00994d;
+}
+
+.btn-secondary {
+  background-color: #3399ff;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background-color: #1a75ff;
+}
+
+.share-room button {
+  background-color: #ff9933;
+  color: white;
+}
+
+.share-room button:hover {
+  background-color: #e67e00;
+}
+
+hr {
+  margin: 30px 0;
+  border: 1px solid #006666;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #ccc;
+  font-size: 14px;
+}

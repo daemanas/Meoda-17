@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MEODA-17 | Home</title>
+  <link rel="stylesheet" href="style/style.css" />
+  <link rel="stylesheet" href="style/home.css" />
+
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">MEODA-17</div>
+    <ul class="navbar-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <a href="friend-list.html">Friend</a>
+      <a href="banner.html">Games</a>
+      <a href="wallet.html">Wallet</a>
+      <a href="custom-room.html">Custom</a>
+      <a href="about.html">About</a>
+      <a href="profile.html" >Profile</a>
+      <a href="notification.html">Notifications</a>
+    </ul>
+    <div class="auth-buttons" id="authButtons">
+      <a href="login.html" class="btn-login">Login</a>
+      <a href="register.html" class="btn-register">Register</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>Welcome to MEODA-17 🎮</h1>
+    <p>Play exciting games, earn rewards, and challenge your friends in real-time!</p>
+    <a href="games.html" class="btn-primary">Explore Games</a>
+  </header>
+
+  <section class="features">
+    <div class="feature">
+      <h3>💸 Add Money</h3>
+      <p>Recharge your wallet and get ready to play!</p>
+    </div>
+    <div class="feature">
+      <h3>👫 Multiplayer Games</h3>
+      <p>Play with friends or challenge random players online.</p>
+    </div>
+    <div class="feature">
+      <h3>🏆 Win & Earn</h3>
+      <p>Win matches and earn real cash prizes!</p>
+    </div>
+  </section>
+
+  <section class="warnings">
+    <h2>⚠ Game Play Warnings & Guidelines</h2>
+    <ul>
+      <li>🧠 Please play responsibly. Don’t invest more than you can afford to lose.</li>
+      <li>⛔ Any cheating or unfair gameplay will result in permanent ban.</li>
+      <li>🕐 Avoid leaving the game midway; it will be counted as a loss.</li>
+      <li>📶 Make sure you have a stable internet connection while playing.</li>
+      <li>💳 Wallet transactions are final. Refunds are not applicable after game starts.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 MEODA-17. All rights reserved.</p>
+  </footer>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="JS/auth.js"></script>
+  <script src="JS/socket-config.js"></script>
+  <script src="JS/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+@echo off
+echo Starting MEODA-17 Frontend Server...
+cd "FRONTEND"
+echo Starting server...
+node server.js
+pause 
