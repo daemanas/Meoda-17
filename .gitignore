@@ -1,3 +1,27 @@
-node_modules
+# dependencies
+node_modules/
+
+# env / secrets
 .env
-backups
+.env.*
+!.env.example
+!.env.*.example
+
+# build output
+dist/
+build/
+coverage/
+.vite/
+
+# runtime uploads (local fallback when Cloudinary is not configured)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# logs / OS
+*.log
+.DS_Store
+Thumbs.db
+
+# misc
+backups/
+.tmp-*

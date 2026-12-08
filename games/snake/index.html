@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#05060c" />
+    <title>Neon Snake</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="Neon Snake game board"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="panel">
+          <h1>Neon Snake</h1>
+          <p class="hint">Collect energy orbs. Avoid the walls and yourself.</p>
+          <p class="keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or <kbd>WASD</kbd> · swipe on touch</p>
+          <button id="start-btn" type="button">Play</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../sdk/meoda-sdk.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

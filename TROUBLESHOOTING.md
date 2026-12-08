@@ -1,152 +1,61 @@
-# Authentication & Settings Error Troubleshooting Guide
+# MEODA-17 troubleshooting
 
-## ❌ 401 (Unauthorized) Error Solution
+Use the current `server/` API and `client/` React app. The old `BACKEND/` and
+`FRONTEND/` directories are retained for reference only. See [Setup](docs/SETUP.md)
+for installation details.
 
-### 🔍 **Quick Fix (Recommended)**
+## API or database unavailable
 
-1. **Run the Fix Tool:**
-   ```bash
-   fix-auth.bat
-   ```
-   This will automatically start both servers and open the auth check page.
+- Start MongoDB and confirm `MONGO_URI` in `server/.env`.
+- Start the API from `server/` with `npm run dev`.
+- Check `http://localhost:5000/api/health`.
+- Review the API terminal for database connection and request errors.
 
-2. **Clear Browser Data:**
-   - Open browser console (F12)
-   - Type: `localStorage.clear()`
-   - Press Enter
-   - Refresh the page
+## Browser API or Socket.io errors
 
-3. **Check Authentication:**
-   - Go to: `http://localhost:3000/check-auth.html`
-   - This will show your authentication status
+- Start Vite from `client/` with `npm run dev`; use `http://localhost:5173`.
+- Confirm the Vite proxy target points to the API port.
+- If accessing the API from a different browser origin, add that exact origin to
+  `CLIENT_ORIGIN` in `server/.env`, then restart the API.
+- For a 401 response, sign in again. User and admin sessions use separate
+  browser-storage keys (`meoda_token` and `meoda_admin_token`); remove only the
+  expired key in DevTools if necessary.
 
-### 🔍 **Manual Fix Steps**
+## Email verification or password reset
 
-#### **Step 1: Clear Authentication Data**
-```javascript
-// In browser console (F12)
-localStorage.clear();
-sessionStorage.clear();
-```
+- Verification is required by default. Configure SMTP in `server/.env` for
+  delivery. In development without SMTP, the API logs the email content and
+  verification URL in its terminal.
+- Resend a verification email from `/verify-email`. The API returns a generic
+  response regardless of whether an account exists for the submitted email.
+- Confirm `CLIENT_ORIGIN` is the browser origin users open; email links use its
+  first configured value.
 
-#### **Step 2: Start Backend Server**
-```bash
-cd "BACKEND"
-npm install
-npm start
-```
+## Admin login or first setup
 
-#### **Step 3: Start Frontend Server**
-```bash
-cd "FRONTEND"
-node server.js
-```
+- Set `SEED_SUPERADMIN_PASSWORD` to a unique password of at least 14 characters.
+- Run `npm run seed` from `server/`, then sign in at `/admin/login`.
+- The seed command does not overwrite existing admin passwords. See
+  [Admin setup](docs/ADMIN_SETUP.md).
 
-#### **Step 4: Login Again**
-1. Go to: `http://localhost:3000/login.html`
-2. Login with your credentials
-3. Check if token is saved: `localStorage.getItem('token')`
+## Image uploads
 
-#### **Step 5: Test Authentication**
-1. Go to: `http://localhost:3000/check-auth.html`
-2. Should show "✅ Authenticated"
+- Cloudinary uploads require all `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+  and `CLOUDINARY_API_SECRET` values.
+- Without Cloudinary, local disk storage is for development only.
+- Confirm the upload request uses the expected image field and file type.
 
-## ❌ "Failed to save settings" Error Solution
+## Game not visible or fails to start
 
-### 🔍 **Step 1: Check Backend Server**
+- The game must have `games/<slug>/index.html`, a matching catalog record, and
+  be enabled and published by an admin.
+- Games without a local HTML entry point cannot be published. The initial game
+  integration is in `games/snake/`; other catalog examples remain drafts until
+  their assets exist.
+- Confirm the API responds to `POST /api/play/<slug>/start` for an authenticated
+  user and inspect browser/API logs for session-token errors.
 
-1. **Start Backend Server:**
-   ```bash
-   cd "BACKEND"
-   npm install
-   npm start
-   ```
+## Payment routes
 
-2. **Check if server is running:**
-   - Open browser and go to: `http://localhost:5000`
-   - Should see: "🎉 MEODA-17 Backend is Running"
-
-### 🔍 **Step 2: Check Authentication**
-
-1. **Make sure you're logged in:**
-   - Go to: `http://localhost:3000/login.html`
-   - Login with your credentials
-   - Check browser console for token
-
-2. **Verify token exists:**
-   - Open browser console (F12)
-   - Type: `localStorage.getItem('token')`
-   - Should return a long string
-
-### 🔍 **Step 3: Test Settings Save**
-
-1. **Use Test Button:**
-   - Go to: `http://localhost:3000/settings.html`
-   - Click "Test Save" button
-   - Check browser console for detailed logs
-
-2. **Check Console Logs:**
-   - Open browser console (F12)
-   - Look for error messages
-   - Check network tab for API calls
-
-### 🔍 **Step 4: Common Issues**
-
-#### Issue 1: Backend not running
-**Solution:** Start backend server first
-
-#### Issue 2: Not logged in
-**Solution:** Login first, then try saving settings
-
-#### Issue 3: CORS error
-**Solution:** Backend has CORS enabled, should work
-
-#### Issue 4: Database connection error
-**Solution:** Make sure MongoDB is running
-
-### 🔍 **Step 5: Manual Testing**
-
-1. **Test API directly:**
-   ```javascript
-   // In browser console
-   fetch('http://localhost:5000/api/settings/save-all', {
-     method: 'POST',
-     headers: {
-       'Authorization': 'Bearer YOUR_TOKEN_HERE',
-       'Content-Type': 'application/json'
-     },
-     body: JSON.stringify({
-       gameSettings: { gameVolume: 80 },
-       visualSettings: { theme: 'dark' }
-     })
-   }).then(r => r.json()).then(console.log)
-   ```
-
-### 🔍 **Step 6: Quick Fix**
-
-If backend is not available:
-1. Settings will be saved to localStorage only
-2. You'll see: "⚠️ Backend not available. Settings saved locally only."
-3. This is a fallback feature
-
-### 📞 **Need Help?**
-
-1. Check browser console for error messages
-2. Make sure both servers are running
-3. Try the test button first
-4. Check if you're logged in
-
-### 🚀 **Quick Start Commands**
-
-```bash
-# Terminal 1 - Backend
-cd "BACKEND"
-npm install
-npm start
-
-# Terminal 2 - Frontend  
-cd "FRONTEND"
-node server.js
-```
-
-Then visit: `http://localhost:3000/settings.html` 
+Payment, wallet, deposit, and withdrawal features are intentionally not
+available. Use no payment credentials or gateway configuration.

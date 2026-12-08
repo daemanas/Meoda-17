@@ -1,0 +1,13 @@
+{
+  "slug": "snake",
+  "name": "Neon Snake",
+  "version": "1.0.0",
+  "developer": "MEODA-17 Studios",
+  "orientation": "landscape",
+  "entry": "index.html",
+  "sdk": "../sdk/meoda-sdk.js",
+  "scoreMetric": "points",
+  "maxScore": 5000,
+  "controls": ["Arrow keys / WASD", "Swipe to turn", "Space or host button to pause"],
+  "tags": ["arcade", "classic", "reflex"]
+}
