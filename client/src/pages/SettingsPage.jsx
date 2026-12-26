@@ -13,7 +13,8 @@ import api, { getErrorMessage } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useToast } from '../contexts/ToastContext';
-import { Button, Card, Input, Select, Toggle } from '../components/ui';
+import { Button, Card, Input, PageHeader, Select, Toggle } from '../components/ui';
+import { PageTransition } from '../components/ui/Motion';
 
 const TABS = [
   { key: 'gameplay', label: 'Gameplay', icon: Gamepad2 },
@@ -65,7 +66,7 @@ function RangeRow({ label, value, onChange, hint }) {
     <div>
       <div className="mb-1.5 flex items-center justify-between">
         <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</span>
-        <span className="text-xs font-semibold text-brand-600 dark:text-brand-300">{value}%</span>
+        <span className="font-hud text-xs font-bold text-brand-600 dark:text-neon-cyan">{value}%</span>
       </div>
       <input
         type="range"
@@ -153,31 +154,32 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="container-page py-10">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Settings</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Tune your experience across the platform.</p>
-        </div>
-        {tab !== 'account' && (
-          <Button onClick={save} loading={saving} disabled={!dirty}>
-            <Save size={16} /> Save changes
-          </Button>
-        )}
-      </div>
+    <PageTransition className="container-page py-10">
+      <PageHeader
+        eyebrow="Configuration"
+        title="Account & Arena Settings"
+        description="Tune audio, visual effects, privacy controls, and security."
+        actions={
+          tab !== 'account' ? (
+            <Button onClick={save} loading={saving} disabled={!dirty}>
+              <Save size={16} /> Save Changes
+            </Button>
+          ) : null
+        }
+      />
 
-      <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <nav className="no-scrollbar flex gap-1 overflow-x-auto lg:flex-col">
+      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+        <nav className="no-scrollbar flex gap-1.5 overflow-x-auto lg:flex-col">
           {TABS.map((item) => (
             <button
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
               className={clsx(
-                'flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-medium transition',
+                'flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-3 font-display text-sm font-bold uppercase tracking-wider transition',
                 tab === item.key
-                  ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/20'
-                  : 'text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-white/5'
+                  ? 'bg-gradient-to-r from-brand-500 to-neon-blue text-white shadow-glow'
+                  : 'text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-white/[0.05]'
               )}
             >
               <item.icon size={16} /> {item.label}
@@ -188,7 +190,9 @@ export default function SettingsPage() {
         <Card className="p-6">
           {tab === 'gameplay' && (
             <div className="space-y-6">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Gameplay preferences</h2>
+              <h2 className="font-display text-xl font-bold uppercase text-slate-900 dark:text-white">
+                Gameplay Preferences
+              </h2>
               <div className="grid gap-6 sm:grid-cols-2">
                 <RangeRow
                   label="Master volume"
@@ -239,12 +243,14 @@ export default function SettingsPage() {
 
           {tab === 'appearance' && (
             <div className="space-y-6">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Appearance</h2>
+              <h2 className="font-display text-xl font-bold uppercase text-slate-900 dark:text-white">
+                Appearance
+              </h2>
               <div className="grid gap-3 sm:grid-cols-3">
                 {[
-                  ['dark', 'Dark'],
-                  ['light', 'Light'],
-                  ['system', 'System'],
+                  ['dark', 'Obsidian Dark'],
+                  ['light', 'Light Mode'],
+                  ['system', 'System Sync'],
                 ].map(([value, label]) => (
                   <button
                     key={value}
@@ -254,9 +260,9 @@ export default function SettingsPage() {
                       setMode(value);
                     }}
                     className={clsx(
-                      'rounded-xl border-2 p-4 text-sm font-semibold transition',
+                      'rounded-xl border-2 p-4 font-display text-sm font-bold uppercase tracking-wider transition',
                       settings.visualSettings.theme === value
-                        ? 'border-brand-500 bg-brand-500/5 text-brand-600 dark:text-brand-300'
+                        ? 'border-neon-cyan bg-brand-500/10 text-brand-600 dark:text-neon-cyan'
                         : 'border-slate-200 text-slate-500 hover:border-slate-300 dark:border-white/10 dark:text-slate-400'
                     )}
                   >
@@ -274,7 +280,7 @@ export default function SettingsPage() {
                 <option value="fast">Fast</option>
                 <option value="off">Off</option>
               </Select>
-              <div className="space-y-4 border-t border-slate-100 pt-5 dark:border-white/5">
+              <div className="space-y-4 border-t border-slate-100 pt-5 dark:border-white/[0.06]">
                 <Toggle
                   checked={settings.visualSettings.particleEffects}
                   onChange={(value) => setSection('visualSettings', 'particleEffects', value)}
@@ -293,7 +299,9 @@ export default function SettingsPage() {
 
           {tab === 'notifications' && (
             <div className="space-y-5">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Notifications</h2>
+              <h2 className="font-display text-xl font-bold uppercase text-slate-900 dark:text-white">
+                Notifications
+              </h2>
               {[
                 ['friendRequests', 'Friend requests', 'When someone adds you or accepts your request.'],
                 ['gameInvites', 'Game invites', 'When a friend invites you to play.'],
@@ -315,7 +323,9 @@ export default function SettingsPage() {
 
           {tab === 'privacy' && (
             <div className="space-y-5">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Privacy</h2>
+              <h2 className="font-display text-xl font-bold uppercase text-slate-900 dark:text-white">
+                Privacy
+              </h2>
               <Select
                 label="Profile visibility"
                 value={settings.privacySettings.profileVisibility}
@@ -356,8 +366,10 @@ export default function SettingsPage() {
           {tab === 'account' && (
             <div className="space-y-8">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Account security</h2>
-                <div className="mt-3 flex flex-col gap-3 rounded-xl border border-slate-100 p-4 dark:border-white/5 sm:flex-row sm:items-center sm:justify-between">
+                <h2 className="font-display text-xl font-bold uppercase text-slate-900 dark:text-white">
+                  Account Security
+                </h2>
+                <div className="mt-3 flex flex-col gap-3 rounded-xl border border-slate-100 p-4 dark:border-white/[0.06] sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-sm font-medium text-slate-800 dark:text-slate-100">Email verification</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -365,7 +377,7 @@ export default function SettingsPage() {
                     </p>
                   </div>
                   {user?.emailVerified ? (
-                    <span className="badge bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">
+                    <span className="badge border border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
                       <MailCheck size={12} /> Verified
                     </span>
                   ) : (
@@ -377,8 +389,8 @@ export default function SettingsPage() {
               </div>
 
               <form onSubmit={changePassword} className="space-y-4">
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Change password
+                <h3 className="font-hud text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Change Password
                 </h3>
                 {passwordError && (
                   <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">
@@ -413,13 +425,13 @@ export default function SettingsPage() {
                   />
                 </div>
                 <Button type="submit" loading={passwordBusy}>
-                  Update password
+                  Update Password
                 </Button>
               </form>
             </div>
           )}
         </Card>
       </div>
-    </div>
+    </PageTransition>
   );
 }

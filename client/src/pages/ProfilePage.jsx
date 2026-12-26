@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   BadgeCheck,
   Camera,
+  Crown,
   Gamepad2,
   MapPin,
   Pencil,
@@ -28,6 +29,7 @@ import {
   StatCard,
   Textarea,
 } from '../components/ui';
+import { PageTransition } from '../components/ui/Motion';
 
 const RESULT_TONES = { win: 'success', loss: 'danger', draw: 'warning', none: 'neutral' };
 
@@ -132,19 +134,23 @@ export default function ProfilePage() {
   const winRate = totalGames > 0 ? Math.round((gamesWon / totalGames) * 100) : 0;
 
   return (
-    <div className="container-page py-10">
+    <PageTransition className="container-page py-10">
       <Card className="overflow-hidden">
-        <div className="h-28 bg-gradient-to-r from-brand-600 via-brand-500 to-neon-pink sm:h-36" />
+        <div className="relative h-32 bg-gradient-to-r from-ink-950 via-[#1a103d] to-ink-900 sm:h-40">
+          <div className="absolute inset-0 bg-grid-faint bg-[size:36px_36px] opacity-40" />
+          <div className="absolute right-8 top-4 h-36 w-36 rounded-full bg-neon-cyan/20 blur-3xl" />
+          <div className="absolute left-12 top-4 h-36 w-36 rounded-full bg-brand-500/25 blur-3xl" />
+        </div>
         <div className="px-6 pb-6">
           <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-end gap-4">
               <div className="relative">
-                <Avatar user={user} size={96} className="border-4 border-white dark:border-ink-900" />
+                <Avatar user={user} size={96} ring online className="rounded-xl border-4 border-white dark:border-ink-900" />
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
                   disabled={uploading}
-                  className="absolute -bottom-1 -right-1 rounded-full bg-brand-500 p-2 text-white shadow-lg transition hover:bg-brand-400 disabled:opacity-60"
+                  className="absolute -bottom-1 -right-1 rounded-lg bg-brand-500 p-2 text-white shadow-lg transition hover:bg-brand-400 disabled:opacity-60"
                   aria-label="Change profile photo"
                 >
                   <Camera size={14} />
@@ -153,13 +159,20 @@ export default function ProfilePage() {
               </div>
               <div className="pb-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">{user.username}</h1>
+                  <h1 className="font-display text-2xl font-bold uppercase text-slate-900 dark:text-white sm:text-3xl">
+                    {user.username}
+                  </h1>
                   {user.emailVerified && (
                     <Badge tone="success">
                       <BadgeCheck size={12} /> Verified
                     </Badge>
                   )}
                   <Badge tone={user.status === 'active' ? 'brand' : 'warning'}>{user.status}</Badge>
+                  {stats?.leaderboardPosition && (
+                    <Badge tone="cyan">
+                      <Crown size={11} /> Rank #{stats.leaderboardPosition}
+                    </Badge>
+                  )}
                 </div>
                 <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{user.email}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
@@ -177,32 +190,29 @@ export default function ProfilePage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => setEditOpen(true)}>
-                <Pencil size={15} /> Edit profile
+                <Pencil size={15} /> Edit Profile
               </Button>
               <Link to="/settings">
                 <Button variant="ghost">Settings</Button>
               </Link>
             </div>
           </div>
-          {user.bio && <p className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{user.bio}</p>}
+          {user.bio && (
+            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{user.bio}</p>
+          )}
         </div>
       </Card>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Games played" value={formatNumber(totalGames)} icon={Gamepad2} tone="brand" />
-        <StatCard label="Games won" value={formatNumber(gamesWon)} icon={Trophy} tone="amber" />
-        <StatCard label="Win rate" value={`${winRate}%`} icon={BadgeCheck} tone="green" />
-        <StatCard
-          label="Friends"
-          value={formatNumber(user.friends?.length || 0)}
-          icon={Users}
-          tone="pink"
-        />
+        <StatCard label="Matches Played" value={formatNumber(totalGames)} icon={Gamepad2} tone="brand" />
+        <StatCard label="Matches Won" value={formatNumber(gamesWon)} icon={Trophy} tone="amber" />
+        <StatCard label="Win Rate" value={`${winRate}%`} icon={BadgeCheck} tone="green" />
+        <StatCard label="Squad Friends" value={formatNumber(user.friends?.length || 0)} icon={Users} tone="cyan" />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">Recent games</h2>
+          <h2 className="font-display text-lg font-bold uppercase text-slate-900 dark:text-white">Recent Matches</h2>
           <div className="mt-4">
             {loading ? (
               <div className="space-y-2">
@@ -215,11 +225,11 @@ export default function ProfilePage() {
                 {stats.recentSessions.map((session) => (
                   <li
                     key={session._id}
-                    className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-white/5"
+                    className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-white/[0.06] dark:bg-ink-950/50"
                   >
-                    <Avatar user={{ username: session.game?.name }} size={36} className="rounded-xl" />
+                    <Avatar user={{ username: session.game?.name }} size={36} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+                      <p className="truncate font-display text-sm font-bold text-slate-800 dark:text-slate-100">
                         {session.game?.name || 'Game'}
                       </p>
                       <p className="text-xs text-slate-400">
@@ -228,7 +238,7 @@ export default function ProfilePage() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                      <p className="font-hud text-sm font-bold text-slate-900 dark:text-neon-cyan">
                         {formatNumber(session.finalScore || 0)}
                       </p>
                       <Badge tone={RESULT_TONES[session.result] || 'neutral'} className="mt-0.5">
@@ -254,7 +264,7 @@ export default function ProfilePage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">Personal bests</h2>
+          <h2 className="font-display text-lg font-bold uppercase text-slate-900 dark:text-white">Personal Bests</h2>
           <div className="mt-4">
             {loading ? (
               <div className="space-y-2">
@@ -267,20 +277,22 @@ export default function ProfilePage() {
                 {stats.bestScores.map((entry) => (
                   <li
                     key={entry._id}
-                    className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-white/5"
+                    className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-white/[0.06] dark:bg-ink-950/50"
                   >
-                    <span className="rounded-lg bg-amber-400/15 p-2 text-amber-500">
+                    <span className="rounded-lg bg-amber-400/15 p-2 text-amber-400">
                       <Trophy size={16} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+                      <p className="truncate font-display text-sm font-bold text-slate-800 dark:text-slate-100">
                         {entry.game?.name || 'Game'}
                       </p>
-                      <p className="text-xs text-slate-400">{entry.plays} recorded run{entry.plays === 1 ? '' : 's'}</p>
+                      <p className="text-xs text-slate-400">
+                        {entry.plays} recorded run{entry.plays === 1 ? '' : 's'}
+                      </p>
                     </div>
                     <Link
                       to={entry.game?.slug ? `/games/${entry.game.slug}` : '/games'}
-                      className="font-display text-sm font-bold text-brand-600 dark:text-brand-300"
+                      className="font-hud text-sm font-bold text-brand-600 dark:text-neon-cyan"
                     >
                       {formatNumber(entry.best)}
                     </Link>
@@ -294,18 +306,18 @@ export default function ProfilePage() {
         </Card>
       </div>
 
-      <Card className="mt-6 border-rose-500/20 p-5">
+      <Card className="mt-6 border-rose-500/25 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="flex items-center gap-2 font-semibold text-rose-600 dark:text-rose-400">
-              <ShieldAlert size={17} /> Danger zone
+            <h2 className="flex items-center gap-2 font-display text-base font-bold uppercase text-rose-500">
+              <ShieldAlert size={17} /> Danger Zone
             </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Deleting your account permanently removes your profile, game history and friend connections.
             </p>
           </div>
           <Button variant="danger" onClick={() => setDeleteOpen(true)}>
-            <Trash2 size={15} /> Delete account
+            <Trash2 size={15} /> Delete Account
           </Button>
         </div>
       </Card>
@@ -375,6 +387,6 @@ export default function ProfilePage() {
         onCancel={() => setDeleteOpen(false)}
         onConfirm={deleteAccount}
       />
-    </div>
+    </PageTransition>
   );
 }

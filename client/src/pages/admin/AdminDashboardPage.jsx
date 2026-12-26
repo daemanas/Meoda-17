@@ -16,28 +16,31 @@ import {
   Gamepad2,
   Mail,
   Radio,
+  Trophy,
   Users,
   Zap,
 } from 'lucide-react';
 import clsx from 'clsx';
 import api from '../../lib/api';
 import { formatNumber, timeAgo } from '../../lib/format';
-import { Avatar, Badge, Card, EmptyState, Skeleton, StatCard } from '../../components/ui';
+import { Avatar, Badge, Card, EmptyState, PageHeader, Skeleton, StatCard } from '../../components/ui';
 
 const TOOLTIP_STYLE = {
-  background: '#0b0b14',
-  border: '1px solid rgba(255,255,255,0.1)',
-  borderRadius: 12,
+  background: '#090b14',
+  border: '1px solid rgba(34,211,238,0.25)',
+  borderRadius: 10,
   fontSize: 12,
-  color: '#e2e8f0',
+  color: '#f8fafc',
 };
 
 function ChartCard({ title, subtitle, children }) {
   return (
     <Card className="p-5">
-      <div className="mb-4">
-        <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">{title}</h2>
-        {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>}
+      <div className="mb-4 flex items-start justify-between">
+        <div>
+          <h2 className="font-display text-base font-bold uppercase text-slate-900 dark:text-white">{title}</h2>
+          {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>}
+        </div>
       </div>
       {children}
     </Card>
@@ -86,37 +89,36 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Live platform metrics from the database — no placeholder numbers.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Live Telemetry"
+        title="Platform Overview"
+        description="Real-time metrics, user growth, match volume, and audit activity from MongoDB."
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Total users"
+          label="Total Users"
           value={formatNumber(stats.totalUsers)}
           hint={`${formatNumber(stats.newUsersToday)} joined today`}
           icon={Users}
           tone="brand"
         />
         <StatCard
-          label="Online now"
+          label="Online Now"
           value={formatNumber(stats.onlineUsers)}
           hint={`${formatNumber(stats.activeUsers)} active accounts`}
           icon={Radio}
           tone="green"
         />
         <StatCard
-          label="Games published"
+          label="Published Games"
           value={formatNumber(stats.publishedGames)}
           hint={`${formatNumber(stats.unpublishedGames)} drafts · ${formatNumber(stats.featuredGames)} featured`}
           icon={Gamepad2}
           tone="cyan"
         />
         <StatCard
-          label="Game sessions"
+          label="Game Sessions"
           value={formatNumber(stats.sessionsTotal)}
           hint={`${formatNumber(stats.sessionsToday)} started today`}
           icon={Zap}
@@ -126,59 +128,65 @@ export default function AdminDashboardPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Active sessions</p>
-          <p className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">{formatNumber(stats.activeSessions)}</p>
+          <p className="font-hud text-[10px] font-bold uppercase tracking-wider text-slate-400">Active Sessions</p>
+          <p className="mt-1 font-hud text-2xl font-bold text-slate-900 dark:text-neon-cyan">
+            {formatNumber(stats.activeSessions)}
+          </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Validated scores</p>
-          <p className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">{formatNumber(stats.scoresTotal)}</p>
+          <p className="font-hud text-[10px] font-bold uppercase tracking-wider text-slate-400">Validated Scores</p>
+          <p className="mt-1 font-hud text-2xl font-bold text-slate-900 dark:text-white">
+            {formatNumber(stats.scoresTotal)}
+          </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">New messages</p>
-          <p className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">{formatNumber(stats.newMessages)}</p>
+          <p className="font-hud text-[10px] font-bold uppercase tracking-wider text-slate-400">Unread Inbox</p>
+          <p className="mt-1 font-hud text-2xl font-bold text-slate-900 dark:text-amber-400">
+            {formatNumber(stats.newMessages)}
+          </p>
         </Card>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <ChartCard title="New users" subtitle="Last 14 days">
+        <ChartCard title="Player Registrations" subtitle="Last 14 days">
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={charts.users || []} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                 <defs>
                   <linearGradient id="usersFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#6e4dff" stopOpacity={0.45} />
-                    <stop offset="100%" stopColor="#6e4dff" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#7c3aed" stopOpacity={0.5} />
+                    <stop offset="100%" stopColor="#7c3aed" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#64748b' }} tickLine={false} axisLine={false} interval={2} />
                 <YAxis tick={{ fontSize: 10, fill: '#64748b' }} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Area type="monotone" dataKey="count" stroke="#8a72ff" strokeWidth={2} fill="url(#usersFill)" />
+                <Area type="monotone" dataKey="count" stroke="#9b6bff" strokeWidth={2.5} fill="url(#usersFill)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
 
-        <ChartCard title="Game sessions" subtitle="Last 14 days">
+        <ChartCard title="Game Sessions" subtitle="Last 14 days">
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={charts.sessions || []} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                 <defs>
                   <linearGradient id="sessionsFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#32e6ff" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="#32e6ff" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#22d3ee" stopOpacity={0.45} />
+                    <stop offset="100%" stopColor="#22d3ee" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#64748b' }} tickLine={false} axisLine={false} interval={2} />
                 <YAxis tick={{ fontSize: 10, fill: '#64748b' }} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Area type="monotone" dataKey="count" stroke="#32e6ff" strokeWidth={2} fill="url(#sessionsFill)" />
+                <Area type="monotone" dataKey="count" stroke="#22d3ee" strokeWidth={2.5} fill="url(#sessionsFill)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
 
-        <ChartCard title="Games by category" subtitle="Published + draft">
+        <ChartCard title="Catalog By Category" subtitle="Published + draft">
           <div className="h-56">
             {charts.categories?.length ? (
               <ResponsiveContainer width="100%" height="100%">
@@ -193,7 +201,7 @@ export default function AdminDashboardPage() {
                     stroke="none"
                   >
                     {charts.categories.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color || '#6e4dff'} />
+                      <Cell key={entry.name} fill={entry.color || '#7c3aed'} />
                     ))}
                   </Pie>
                   <Tooltip contentStyle={TOOLTIP_STYLE} />
@@ -209,18 +217,18 @@ export default function AdminDashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">Newest users</h2>
-            <Link to="/admin/users" className="text-xs font-semibold text-brand-600 hover:underline dark:text-brand-300">
-              View all
+            <h2 className="font-display text-base font-bold uppercase text-slate-900 dark:text-white">Newest Players</h2>
+            <Link to="/admin/users" className="font-hud text-[10px] uppercase tracking-wider text-brand-500 hover:underline dark:text-neon-cyan">
+              View All →
             </Link>
           </div>
           {data?.recentUsers?.length ? (
             <ul className="space-y-2">
               {data.recentUsers.map((user) => (
-                <li key={user._id} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-slate-50 dark:hover:bg-white/[0.03]">
+                <li key={user._id} className="flex items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-slate-50 dark:hover:bg-white/[0.03]">
                   <Avatar user={user} size={34} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{user.username}</p>
+                    <p className="truncate font-display text-sm font-bold text-slate-800 dark:text-slate-100">{user.username}</p>
                     <p className="truncate text-xs text-slate-400">{user.email}</p>
                   </div>
                   <div className="text-right">
@@ -239,21 +247,21 @@ export default function AdminDashboardPage() {
 
         <Card className="p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">Recent admin activity</h2>
-            <Link to="/admin/logs" className="text-xs font-semibold text-brand-600 hover:underline dark:text-brand-300">
-              View logs
+            <h2 className="font-display text-base font-bold uppercase text-slate-900 dark:text-white">Admin Audit Trail</h2>
+            <Link to="/admin/logs" className="font-hud text-[10px] uppercase tracking-wider text-brand-500 hover:underline dark:text-neon-cyan">
+              View Logs →
             </Link>
           </div>
           {data?.recentActivity?.length ? (
             <ul className="space-y-2">
               {data.recentActivity.map((log) => (
-                <li key={log._id} className="flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-slate-50 dark:hover:bg-white/[0.03]">
-                  <span className="mt-0.5 rounded-lg bg-brand-500/10 p-1.5 text-brand-500">
+                <li key={log._id} className="flex items-start gap-3 rounded-xl px-2.5 py-2 hover:bg-slate-50 dark:hover:bg-white/[0.03]">
+                  <span className="mt-0.5 rounded-lg bg-brand-500/15 p-1.5 text-brand-400">
                     <Activity size={13} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm text-slate-700 dark:text-slate-200">
-                      <span className="font-medium">{log.adminName || 'Admin'}</span>{' '}
+                      <span className="font-semibold">{log.adminName || 'Admin'}</span>{' '}
                       <span className="text-slate-500 dark:text-slate-400">{log.action}</span>
                     </p>
                     <p className="text-[10px] text-slate-400">{timeAgo(log.createdAt)}</p>
@@ -269,16 +277,18 @@ export default function AdminDashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="mb-4 font-display text-base font-semibold text-slate-900 dark:text-white">Top games by plays</h2>
+          <h2 className="mb-4 flex items-center gap-2 font-display text-base font-bold uppercase text-slate-900 dark:text-white">
+            <Trophy size={16} className="text-amber-400" /> Top Games By Plays
+          </h2>
           {data?.topGames?.length ? (
-            <ul className="space-y-2">
+            <ul className="space-y-3">
               {data.topGames.map((game, index) => (
                 <li key={game._id} className="flex items-center gap-3">
-                  <span className={clsx('w-5 text-center font-display text-sm font-bold', index === 0 ? 'text-amber-500' : 'text-slate-400')}>
-                    {index + 1}
+                  <span className={clsx('w-6 text-center font-hud text-xs font-bold', index === 0 ? 'text-amber-400' : 'text-slate-400')}>
+                    #{index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{game.name}</p>
+                    <p className="truncate font-display text-sm font-bold text-slate-800 dark:text-slate-100">{game.name}</p>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/5">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-brand-500 to-neon-cyan"
@@ -288,7 +298,7 @@ export default function AdminDashboardPage() {
                       />
                     </div>
                   </div>
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="font-hud text-xs font-bold text-slate-500 dark:text-neon-cyan">
                     {formatNumber(game.stats?.plays || 0)}
                   </span>
                 </li>
@@ -300,20 +310,22 @@ export default function AdminDashboardPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="mb-4 font-display text-base font-semibold text-slate-900 dark:text-white">Latest sessions</h2>
+          <h2 className="mb-4 font-display text-base font-bold uppercase text-slate-900 dark:text-white">
+            Latest Verified Runs
+          </h2>
           {data?.recentSessions?.length ? (
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               {data.recentSessions.map((session) => (
                 <li key={session._id} className="flex items-center gap-3">
                   <Avatar user={session.user} size={32} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+                    <p className="truncate font-display text-sm font-bold text-slate-800 dark:text-slate-100">
                       {session.user?.username || 'Player'}
                     </p>
                     <p className="truncate text-xs text-slate-400">{session.game?.name || 'Game'}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                    <p className="font-hud text-sm font-bold text-slate-900 dark:text-neon-cyan">
                       {formatNumber(session.finalScore || 0)}
                     </p>
                     <p className="text-[10px] text-slate-400">{timeAgo(session.finishedAt)}</p>

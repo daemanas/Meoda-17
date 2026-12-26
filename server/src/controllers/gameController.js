@@ -34,4 +34,12 @@ const categories = async (_req, res) => {
   return ok(res, { categories: items });
 };
 
-module.exports = { home, list, detail, leaderboard, categories };
+const globalLeaderboard = async (req, res) => {
+  const data = await gameService.globalLeaderboard({
+    period: req.query.period,
+    limit: req.query.limit,
+  });
+  return ok(res, { leaderboard: data });
+};
+
+module.exports = { home, list, detail, leaderboard, globalLeaderboard, categories };

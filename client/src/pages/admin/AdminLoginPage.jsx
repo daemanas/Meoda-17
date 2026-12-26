@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import { getErrorMessage } from '../../lib/api';
@@ -31,23 +31,27 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ink-950 px-4 py-12">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink-950 px-4 py-12">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute left-1/4 top-0 h-80 w-80 rounded-full bg-brand-600/25 blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-neon-pink/15 blur-[120px]" />
+        <div className="absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-neon-cyan/15 blur-[120px]" />
         <div className="absolute inset-0 bg-grid-faint bg-[size:48px_48px] opacity-60" />
       </div>
 
       <div className="relative w-full max-w-md">
         <div className="mb-6 text-center">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-neon-pink text-white shadow-glow">
-            <ShieldCheck size={24} />
+          <span className="chamfer-sm inline-flex h-14 w-14 items-center justify-center bg-gradient-to-br from-brand-500 to-neon-cyan text-ink-950 shadow-glow">
+            <ShieldCheck size={26} />
           </span>
-          <h1 className="mt-4 font-display text-2xl font-bold text-white">MEODA-17 Admin</h1>
-          <p className="mt-1 text-sm text-slate-400">Sign in to manage the platform</p>
+          <p className="mt-4 font-hud text-[10px] font-bold uppercase tracking-[0.24em] text-neon-cyan">
+            Mission Control
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-bold uppercase text-white">MEODA-17 Admin</h1>
+          <p className="mt-1 text-sm text-slate-400">Authenticate to manage platform operations</p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-ink-900/90 p-6 shadow-2xl backdrop-blur sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-ink-900/90 p-6 shadow-2xl backdrop-blur sm:p-8">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-neon-cyan/60 to-transparent" />
           <form onSubmit={submit} className="space-y-4">
             {error && (
               <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
@@ -84,15 +88,18 @@ export default function AdminLoginPage() {
                 {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
             </div>
-            <Button type="submit" className="w-full" size="lg" loading={loading}>
-              Sign in
+            <Button type="submit" variant="cyan" className="w-full" size="lg" loading={loading}>
+              Access Control Panel
             </Button>
           </form>
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-500">
-          Protected area. All admin actions are logged and audited.
-        </p>
+        <div className="mt-6 flex items-center justify-between text-xs text-slate-500">
+          <span>All admin actions are audited.</span>
+          <Link to="/" className="text-slate-400 hover:text-neon-cyan">
+            ← Return to Website
+          </Link>
+        </div>
       </div>
     </div>
   );

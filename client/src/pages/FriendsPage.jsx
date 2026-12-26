@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Clock, Search, Trophy, UserMinus, UserPlus, Users, X } from 'lucide-react';
+import { Check, Clock, Search, Swords, Trophy, UserMinus, UserPlus, Users, X } from 'lucide-react';
 import api, { getErrorMessage } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { formatNumber, timeAgo } from '../lib/format';
 import {
   Avatar,
+  Badge,
   Button,
   Card,
   ConfirmDialog,
   EmptyState,
   Input,
+  PageHeader,
   Skeleton,
 } from '../components/ui';
+import { PageTransition } from '../components/ui/Motion';
 
 export default function FriendsPage() {
   const { user } = useAuth();
@@ -90,20 +93,22 @@ export default function FriendsPage() {
   };
 
   return (
-    <div className="container-page py-10">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Friends</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Add players by username and compare your best scores.
-        </p>
-      </div>
+    <PageTransition className="container-page py-10">
+      <PageHeader
+        eyebrow="Social Squad"
+        title="Friends & Rivals"
+        description="Add players by username, monitor live online presence, and compare personal bests."
+      />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-              <Users size={17} /> Your friends ({friends.length})
-            </h2>
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase text-slate-900 dark:text-white">
+                <Users size={18} className="text-neon-cyan" /> Squad Roster ({friends.length})
+              </h2>
+              <Badge tone="success">{friends.filter((f) => f.online).length} Online</Badge>
+            </div>
             <div className="mt-4">
               {loading ? (
                 <div className="space-y-2">
@@ -116,15 +121,20 @@ export default function FriendsPage() {
                   {friends.map((friend) => (
                     <li
                       key={friend._id}
-                      className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-white/5"
+                      className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-white/[0.06] dark:bg-ink-950/50"
                     >
-                      <Avatar user={friend} size={40} />
+                      <Avatar user={friend} size={42} online={Boolean(friend.online)} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
-                          {friend.username}
-                        </p>
+                        <div className="flex items-center gap-2">
+                          <p className="truncate font-display text-base font-bold text-slate-800 dark:text-slate-100">
+                            {friend.username}
+                          </p>
+                          {friend.online && (
+                            <span className="font-hud text-[9px] font-bold uppercase text-emerald-400">Online</span>
+                          )}
+                        </div>
                         <p className="flex items-center gap-1 text-xs text-slate-400">
-                          <Trophy size={11} /> {formatNumber(friend.stats?.gamesWon || 0)} wins ·{' '}
+                          <Trophy size={11} className="text-amber-400" /> {formatNumber(friend.stats?.gamesWon || 0)} wins ·{' '}
                           {formatNumber(friend.stats?.totalGames || 0)} games
                         </p>
                       </div>
@@ -157,8 +167,8 @@ export default function FriendsPage() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-              <UserPlus size={17} /> Requests
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase text-slate-900 dark:text-white">
+              <UserPlus size={18} className="text-brand-400" /> Squad Requests
             </h2>
 
             {loading ? (
@@ -170,7 +180,7 @@ export default function FriendsPage() {
             ) : (
               <div className="mt-4 space-y-5">
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <p className="mb-2 font-hud text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Incoming ({requests.incoming.length})
                   </p>
                   {requests.incoming.length ? (
@@ -178,11 +188,11 @@ export default function FriendsPage() {
                       {requests.incoming.map((request) => (
                         <li
                           key={request._id}
-                          className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-white/5"
+                          className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-white/[0.06] dark:bg-ink-950/50"
                         >
                           <Avatar user={request.from} size={36} />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+                            <p className="truncate font-display text-sm font-bold text-slate-800 dark:text-slate-100">
                               {request.from?.username}
                             </p>
                             <p className="text-xs text-slate-400">{timeAgo(request.createdAt)}</p>
@@ -216,7 +226,7 @@ export default function FriendsPage() {
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <p className="mb-2 font-hud text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Sent ({requests.outgoing.length})
                   </p>
                   {requests.outgoing.length ? (
@@ -224,11 +234,11 @@ export default function FriendsPage() {
                       {requests.outgoing.map((request) => (
                         <li
                           key={request._id}
-                          className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-white/5"
+                          className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-white/[0.06] dark:bg-ink-950/50"
                         >
                           <Avatar user={request.to} size={36} />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+                            <p className="truncate font-display text-sm font-bold text-slate-800 dark:text-slate-100">
                               {request.to?.username}
                             </p>
                             <p className="flex items-center gap-1 text-xs text-slate-400">
@@ -251,7 +261,7 @@ export default function FriendsPage() {
 
         <div className="space-y-6">
           <Card className="p-5">
-            <h2 className="font-semibold text-slate-900 dark:text-white">Add a friend</h2>
+            <h2 className="font-display text-lg font-bold uppercase text-slate-900 dark:text-white">Add Player</h2>
             <form onSubmit={sendRequest} className="mt-4 space-y-3">
               <Input
                 icon={Search}
@@ -261,23 +271,24 @@ export default function FriendsPage() {
                 aria-label="Friend username"
               />
               <Button type="submit" className="w-full" loading={sending} disabled={!username.trim()}>
-                <UserPlus size={16} /> Send request
+                <UserPlus size={16} /> Send Request
               </Button>
             </form>
             <p className="helper mt-3">
-              Your username is <span className="font-semibold text-slate-700 dark:text-slate-200">{user?.username}</span>.
+              Your tag is <span className="font-semibold text-slate-700 dark:text-neon-cyan">{user?.username}</span>.
               Share it so friends can find you.
             </p>
           </Card>
 
-          <Card className="bg-gradient-to-br from-brand-600 to-neon-pink p-5 text-white">
-            <h2 className="font-display text-lg font-bold">Play together</h2>
-            <p className="mt-1.5 text-sm text-white/85">
-              Set up a local pass-and-play session for your group in seconds.
+          <Card className="border-brand-500/30 bg-gradient-to-br from-ink-900 via-[#151233] to-ink-950 p-6 text-white">
+            <Swords size={24} className="text-neon-cyan" />
+            <h2 className="mt-3 font-display text-xl font-bold uppercase">Local Custom Room</h2>
+            <p className="mt-1.5 text-sm text-slate-300">
+              Set up a pass-and-play multiplayer room for your squad in seconds.
             </p>
             <Link to="/custom-room">
-              <Button variant="secondary" size="sm" className="mt-4">
-                Open custom room
+              <Button variant="cyan" size="sm" className="mt-4">
+                Open Custom Room
               </Button>
             </Link>
           </Card>
@@ -293,6 +304,6 @@ export default function FriendsPage() {
         onCancel={() => setRemoving(null)}
         onConfirm={removeFriend}
       />
-    </div>
+    </PageTransition>
   );
 }

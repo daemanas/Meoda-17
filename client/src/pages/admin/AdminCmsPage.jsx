@@ -3,7 +3,7 @@ import { ImagePlus, Info, Loader2, Megaphone, Palette, Plus, Save, Trash2, Wrenc
 import clsx from 'clsx';
 import api, { getErrorMessage } from '../../lib/api';
 import { useToast } from '../../contexts/ToastContext';
-import { useSite } from '../../contexts/SiteContext';
+import { mergeSections, useSite } from '../../contexts/SiteContext';
 import { Button, Card, Input, Skeleton, Textarea, Toggle } from '../../components/ui';
 
 const TABS = [
@@ -80,7 +80,10 @@ export default function AdminCmsPage() {
     setLoading(true);
     try {
       const { data } = await api.get('/admin/cms/settings');
-      setForm(data.data);
+      setForm({
+        ...data.data,
+        sections: mergeSections(data.data?.sections),
+      });
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not load website settings.'));
     } finally {

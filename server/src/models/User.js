@@ -69,6 +69,7 @@ const userSchema = new mongoose.Schema(
     bio: { type: String, maxlength: 500, default: '' },
     location: { type: String, maxlength: 100, default: '' },
     friends: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    favoriteGames: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Game' }],
     stats: {
       totalGames: { type: Number, default: 0, min: 0 },
       gamesWon: { type: Number, default: 0, min: 0 },

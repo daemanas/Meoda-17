@@ -8,6 +8,7 @@ const handlers = asyncController(controller);
 
 router.get('/home', handlers.home);
 router.get('/categories', handlers.categories);
+router.get('/leaderboard', handlers.globalLeaderboard);
 router.get('/:slug/leaderboard', handlers.leaderboard);
 router.get('/:slug', optionalUser, handlers.detail);
 router.get('/', handlers.list);

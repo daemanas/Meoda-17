@@ -3,7 +3,8 @@ import { CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
 import api, { getErrorMessage } from '../lib/api';
 import { useSite } from '../contexts/SiteContext';
 import { useAuth } from '../contexts/AuthContext';
-import { Button, Card, Input, Textarea } from '../components/ui';
+import { Button, Card, Input, PageHeader, Textarea } from '../components/ui';
+import { PageTransition } from '../components/ui/Motion';
 
 const initialForm = { name: '', email: '', subject: '', message: '' };
 
@@ -37,22 +38,23 @@ export default function ContactPage() {
   const contact = settings.contact || {};
 
   return (
-    <div className="container-page py-12">
-      <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">Get in touch</h1>
-        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-          Questions, feedback or a bug to report? We&apos;d love to hear from you.
-        </p>
-      </div>
+    <PageTransition className="container-page py-12">
+      <PageHeader
+        eyebrow="Player Support"
+        title="Get In Touch"
+        description="Questions, feedback, or a gameplay bug to report? Send a direct transmission to the MEODA-17 team."
+      />
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.45fr]">
         <div className="space-y-4">
-          <Card className="p-5">
-            <h2 className="font-semibold text-slate-900 dark:text-white">Contact details</h2>
+          <Card className="p-6">
+            <h2 className="font-display text-lg font-bold uppercase text-slate-900 dark:text-white">
+              Direct Channels
+            </h2>
             <ul className="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300">
               {contact.email && (
                 <li className="flex items-center gap-3">
-                  <span className="rounded-lg bg-brand-500/10 p-2 text-brand-500">
+                  <span className="rounded-lg border border-brand-500/25 bg-brand-500/10 p-2 text-brand-500 dark:text-neon-cyan">
                     <Mail size={15} />
                   </span>
                   <a href={`mailto:${contact.email}`} className="hover:underline">
@@ -62,7 +64,7 @@ export default function ContactPage() {
               )}
               {contact.phone && (
                 <li className="flex items-center gap-3">
-                  <span className="rounded-lg bg-brand-500/10 p-2 text-brand-500">
+                  <span className="rounded-lg border border-brand-500/25 bg-brand-500/10 p-2 text-brand-500 dark:text-neon-cyan">
                     <Phone size={15} />
                   </span>
                   {contact.phone}
@@ -70,7 +72,7 @@ export default function ContactPage() {
               )}
               {contact.address && (
                 <li className="flex items-center gap-3">
-                  <span className="rounded-lg bg-brand-500/10 p-2 text-brand-500">
+                  <span className="rounded-lg border border-brand-500/25 bg-brand-500/10 p-2 text-brand-500 dark:text-neon-cyan">
                     <MapPin size={15} />
                   </span>
                   {contact.address}
@@ -78,30 +80,37 @@ export default function ContactPage() {
               )}
             </ul>
           </Card>
-          <Card className="p-5">
-            <h2 className="font-semibold text-slate-900 dark:text-white">Before you write</h2>
+
+          <Card className="p-6">
+            <h2 className="font-display text-lg font-bold uppercase text-slate-900 dark:text-white">
+              Before You Write
+            </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-              Account issues can usually be resolved from your profile settings. For gameplay bugs, include the game
-              name and what you were doing when it happened.
+              Account settings and privacy preferences can be adjusted directly in your Settings page. For gameplay bugs,
+              include the game title and steps to reproduce.
             </p>
           </Card>
         </div>
 
-        <Card className="p-6">
+        <Card className="p-6 sm:p-8">
           {sent ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <CheckCircle2 size={42} className="text-emerald-500" />
-              <h2 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">Message received</h2>
+              <CheckCircle2 size={44} className="text-emerald-400" />
+              <h2 className="mt-4 font-display text-2xl font-bold uppercase text-slate-900 dark:text-white">
+                Transmission Received
+              </h2>
               <p className="mt-2 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-                Thanks for reaching out! Our team reviews every message and will reply if a response is needed.
+                Thanks for reaching out! Our team reviews every message and will follow up if a response is needed.
               </p>
               <Button variant="outline" className="mt-6" onClick={() => setSent(false)}>
-                Send another message
+                Send Another Message
               </Button>
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
-              <h2 className="font-semibold text-slate-900 dark:text-white">Send a message</h2>
+              <h2 className="font-display text-xl font-bold uppercase text-slate-900 dark:text-white">
+                Send A Message
+              </h2>
               {error && (
                 <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">
                   {error}
@@ -141,12 +150,12 @@ export default function ContactPage() {
                 hint={`${form.message.length}/2000`}
               />
               <Button type="submit" size="lg" loading={loading}>
-                <Send size={16} /> Send message
+                <Send size={16} /> Send Message
               </Button>
             </form>
           )}
         </Card>
       </div>
-    </div>
+    </PageTransition>
   );
 }

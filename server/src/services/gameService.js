@@ -20,24 +20,91 @@ function gameCardSelect() {
   return 'name slug shortDescription category thumbnail icon orientation supportedPlayers featured displayOrder maxScore scoreMetric tags stats createdAt';
 }
 
-async function home() {
-  const [settings, categories, featured, popular, banners] = await Promise.all([
-    WebsiteSettings.getSingleton(),
-    GameCategory.find({ isActive: true }).sort({ order: 1 }).lean(),
-    Game.find({ ...PUBLIC_GAME, featured: true, showOnHome: true })
-      .sort({ displayOrder: 1, 'stats.plays': -1 })
-      .limit(8)
-      .populate('category', 'name slug color')
-      .lean(),
-    Game.find({ ...PUBLIC_GAME, showOnHome: true })
-      .sort({ 'stats.plays': -1, createdAt: -1 })
-      .limit(8)
-      .populate('category', 'name slug color')
-      .lean(),
-    Banner.find({ section: 'home', isActive: true }).sort({ order: 1 }).lean(),
+async function globalLeaderboard({ period = 'all', limit = 20 } = {}) {
+  const match = {};
+  if (period === 'week') {
+    match.createdAt = { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) };
+  }
+  return GameScore.aggregate([
+    { $match: match },
+    { $sort: { score: -1, createdAt: 1 } },
+    { $group: { _id: { user: '$user', game: '$game' }, best: { $first: '$score' }, achievedAt: { $first: '$createdAt' } } },
+    {
+      $group: {
+        _id: '$_id.user',
+        totalScore: { $sum: '$best' },
+        gamesRanked: { $sum: 1 },
+        lastPlayedAt: { $max: '$achievedAt' },
+      },
+    },
+    { $sort: { totalScore: -1, gamesRanked: -1 } },
+    { $limit: Math.min(50, Math.max(1, Number(limit) || 20)) },
+    {
+      $lookup: {
+        from: 'users',
+        localField: '_id',
+        foreignField: '_id',
+        as: 'user',
+        pipeline: [{ $match: { status: 'active' } }, { $project: { username: 1, avatar: 1, stats: 1 } }],
+      },
+    },
+    { $unwind: '$user' },
+    {
+      $project: {
+        _id: 0,
+        userId: '$_id',
+        username: '$user.username',
+        avatar: '$user.avatar',
+        stats: '$user.stats',
+        score: '$totalScore',
+        gamesRanked: 1,
+        achievedAt: '$lastPlayedAt',
+      },
+    },
   ]);
+}
 
-  return { settings, categories, featured, popular, banners };
+async function home() {
+  const [settings, categories, featured, popular, recent, banners, topLeaderboard, totalGamesCount, totalPlayersCount, playsAgg] =
+    await Promise.all([
+      WebsiteSettings.getSingleton(),
+      GameCategory.find({ isActive: true }).sort({ order: 1 }).lean(),
+      Game.find({ ...PUBLIC_GAME, featured: true, showOnHome: true })
+        .sort({ displayOrder: 1, 'stats.plays': -1 })
+        .limit(8)
+        .populate('category', 'name slug color')
+        .lean(),
+      Game.find({ ...PUBLIC_GAME, showOnHome: true })
+        .sort({ 'stats.plays': -1, createdAt: -1 })
+        .limit(8)
+        .populate('category', 'name slug color')
+        .lean(),
+      Game.find({ ...PUBLIC_GAME, showOnHome: true })
+        .sort({ createdAt: -1 })
+        .limit(8)
+        .populate('category', 'name slug color')
+        .lean(),
+      Banner.find({ section: 'home', isActive: true }).sort({ order: 1 }).lean(),
+      globalLeaderboard({ limit: 6 }),
+      Game.countDocuments({ ...PUBLIC_GAME }),
+      User.countDocuments({ status: 'active' }),
+      Game.aggregate([{ $match: { isArchived: false } }, { $group: { _id: null, total: { $sum: '$stats.plays' } } }]),
+    ]);
+
+  return {
+    settings,
+    categories,
+    featured,
+    popular,
+    recent,
+    banners,
+    leaderboard: topLeaderboard,
+    highlights: {
+      totalGames: totalGamesCount,
+      totalPlayers: totalPlayersCount,
+      totalPlays: playsAgg[0]?.total || 0,
+    },
+  };
 }
 
 async function list(query = {}) {
@@ -305,6 +372,7 @@ module.exports = {
   list,
   detail,
   leaderboard,
+  globalLeaderboard,
   startSession,
   submitScore,
   finishSession,

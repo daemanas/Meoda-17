@@ -1,14 +1,17 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import UserLayout from './components/layout/UserLayout';
 import AdminLayout from './components/layout/AdminLayout';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import AdminRoute from './components/layout/AdminRoute';
 import ScrollToTop from './components/layout/ScrollToTop';
+import { LoadingScreen } from './components/ui';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const GamesPage = lazy(() => import('./pages/GamesPage'));
 const GameDetailsPage = lazy(() => import('./pages/GameDetailsPage'));
+const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
 const PlayPage = lazy(() => import('./pages/PlayPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -43,20 +46,15 @@ const AdminLogsPage = lazy(() => import('./pages/admin/AdminLogsPage'));
 
 export default function App() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <ScrollToTop />
-      <Suspense
-        fallback={
-          <div className="container-page flex min-h-[50vh] items-center justify-center text-sm text-slate-500" role="status">
-            Loading page…
-          </div>
-        }
-      >
+      <Suspense fallback={<LoadingScreen label="Loading arena module…" />}>
         <Routes>
           <Route element={<UserLayout />}>
             <Route index element={<HomePage />} />
             <Route path="games" element={<GamesPage />} />
             <Route path="games/:slug" element={<GameDetailsPage />} />
+            <Route path="leaderboard" element={<LeaderboardPage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="contact" element={<ContactPage />} />
             <Route path="terms" element={<TermsPage />} />
@@ -153,6 +151,6 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
-    </>
+    </MotionConfig>
   );
 }

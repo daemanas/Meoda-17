@@ -15,6 +15,21 @@ test('health endpoint reports API availability', async () => {
   assert.equal(response.body.data.uptime >= 0, true);
 });
 
+test('protected user and admin routes require authentication', async () => {
+  const playStatus = await request(app).get('/api/play/session');
+  const adminDashboard = await request(app).get('/api/admin/dashboard');
+
+  assert.equal(playStatus.status, 401);
+  assert.equal(adminDashboard.status, 401);
+});
+
+test('independent HTML5 game entry point is served', async () => {
+  const response = await request(app).get('/games/snake/index.html');
+
+  assert.equal(response.status, 200);
+  assert.match(response.headers['content-type'], /text\/html/i);
+});
+
 test('payment and wallet endpoints are not available', async () => {
   const paths = [
     '/api/payment/create-order',

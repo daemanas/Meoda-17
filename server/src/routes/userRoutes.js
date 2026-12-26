@@ -10,6 +10,7 @@ const router = express.Router();
 const handlers = asyncController(controller);
 
 router.get('/me/stats', requireUser, handlers.myStats);
+router.post('/favorites/:gameId', requireUser, handlers.toggleFavorite);
 router.get('/:username/profile', optionalUser, handlers.publicProfile);
 
 router.use(requireUser);

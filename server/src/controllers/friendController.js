@@ -4,13 +4,20 @@ const FriendRequest = require('../models/FriendRequest');
 const ApiError = require('../utils/ApiError');
 const { ok, created } = require('../utils/response');
 const { createNotification } = require('../services/notificationService');
+const online = require('../services/onlineService');
 
 const list = async (req, res) => {
   const user = await User.findById(req.user._id).populate(
     'friends',
     'username avatar bio stats status settings.privacySettings.onlineStatus lastLoginAt'
   );
-  return ok(res, { friends: user.friends });
+  const friends = (user.friends || []).map((f) => {
+    const obj = f.toJSON ? f.toJSON() : { ...f };
+    const statusMode = obj.settings?.privacySettings?.onlineStatus;
+    obj.online = statusMode === 'invisible' ? false : online.isOnline(obj._id);
+    return obj;
+  });
+  return ok(res, { friends });
 };
 
 const sendRequest = async (req, res) => {

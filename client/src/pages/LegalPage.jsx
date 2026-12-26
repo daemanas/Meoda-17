@@ -1,5 +1,6 @@
 import { useSite } from '../contexts/SiteContext';
-import { Card } from '../components/ui';
+import { Card, PageHeader } from '../components/ui';
+import { PageTransition } from '../components/ui/Motion';
 
 function renderContent(text, fallback) {
   const content = text?.trim() ? text : fallback;
@@ -7,14 +8,14 @@ function renderContent(text, fallback) {
   return blocks.map((block, index) => {
     if (block.startsWith('## ')) {
       return (
-        <h2 key={index} className="mt-8 text-lg font-semibold text-slate-900 first:mt-0 dark:text-white">
+        <h2 key={index} className="mt-8 font-display text-xl font-bold uppercase text-slate-900 first:mt-0 dark:text-white">
           {block.replace(/^##\s+/, '')}
         </h2>
       );
     }
     if (block.startsWith('# ')) {
       return (
-        <h2 key={index} className="mt-8 text-xl font-bold text-slate-900 first:mt-0 dark:text-white">
+        <h2 key={index} className="mt-8 font-display text-2xl font-bold uppercase text-slate-900 first:mt-0 dark:text-white">
           {block.replace(/^#\s+/, '')}
         </h2>
       );
@@ -32,11 +33,9 @@ export default function LegalPage({ kind, title, updatedLabel }) {
   const content = settings.pages?.[kind];
 
   return (
-    <div className="container-page max-w-3xl py-12">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-500">Legal</p>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">{title}</h1>
-      {updatedLabel && <p className="mt-2 text-xs text-slate-400">{updatedLabel}</p>}
-      <Card className="mt-8 p-6 sm:p-8">
+    <PageTransition className="container-page max-w-3xl py-12">
+      <PageHeader eyebrow="Platform Legal" title={title} description={updatedLabel} />
+      <Card className="p-6 sm:p-8">
         {renderContent(
           content,
           kind === 'terms'
@@ -44,6 +43,6 @@ export default function LegalPage({ kind, title, updatedLabel }) {
             : 'This privacy policy has not been published yet. Please check back later.'
         )}
       </Card>
-    </div>
+    </PageTransition>
   );
 }

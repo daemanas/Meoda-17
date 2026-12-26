@@ -1,4 +1,6 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
+const Game = require('../models/Game');
 const FriendRequest = require('../models/FriendRequest');
 const Notification = require('../models/Notification');
 const GameSession = require('../models/GameSession');
@@ -102,8 +104,28 @@ const publicProfile = async (req, res) => {
   return ok(res, { user });
 };
 
+const toggleFavorite = async (req, res) => {
+  const { gameId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(gameId)) throw ApiError.badRequest('Invalid game ID');
+  const game = await Game.findOne({ _id: gameId, status: 'published', enabled: true, isArchived: false }).select('_id');
+  if (!game) throw ApiError.notFound('Game not found');
+
+  const exists = (req.user.favoriteGames || []).some((id) => String(id) === String(gameId));
+  if (exists) {
+    await User.updateOne({ _id: req.user._id }, { $pull: { favoriteGames: game._id } });
+  } else {
+    await User.updateOne({ _id: req.user._id }, { $addToSet: { favoriteGames: game._id } });
+  }
+  const updated = await User.findById(req.user._id).select('favoriteGames').lean();
+  return ok(
+    res,
+    { favorited: !exists, favoriteGames: updated?.favoriteGames || [] },
+    !exists ? 'Added to favorites' : 'Removed from favorites'
+  );
+};
+
 const myStats = async (req, res) => {
-  const [sessions, bestScores] = await Promise.all([
+  const [sessions, bestScores, populatedUser, board] = await Promise.all([
     GameSession.find({ user: req.user._id, status: 'finished' })
       .sort({ finishedAt: -1 })
       .limit(10)
@@ -132,13 +154,43 @@ const myStats = async (req, res) => {
       { $sort: { best: -1 } },
       { $limit: 10 },
     ]),
+    User.findById(req.user._id)
+      .select('favoriteGames')
+      .populate({
+        path: 'favoriteGames',
+        match: { status: 'published', enabled: true, isArchived: false },
+        select: 'name slug shortDescription category thumbnail icon orientation supportedPlayers featured stats',
+        populate: { path: 'category', select: 'name slug color' },
+      })
+      .lean(),
+    GameScore.aggregate([
+      { $sort: { score: -1 } },
+      { $group: { _id: { user: '$user', game: '$game' }, best: { $first: '$score' } } },
+      { $group: { _id: '$_id.user', totalScore: { $sum: '$best' } } },
+      { $sort: { totalScore: -1 } },
+    ]),
   ]);
+
+  const rankIndex = board.findIndex((row) => String(row._id) === String(req.user._id));
+  const totalScore = rankIndex >= 0 ? board[rankIndex].totalScore : 0;
 
   return ok(res, {
     stats: req.user.stats,
     recentSessions: sessions,
     bestScores,
+    favoriteGames: populatedUser?.favoriteGames || [],
+    leaderboardPosition: rankIndex >= 0 ? rankIndex + 1 : null,
+    totalScore,
   });
 };
 
-module.exports = { updateProfile, updateSettings, uploadAvatar, deleteAccount, publicProfile, myStats, sanitizeSettings };
+module.exports = {
+  updateProfile,
+  updateSettings,
+  uploadAvatar,
+  deleteAccount,
+  publicProfile,
+  myStats,
+  toggleFavorite,
+  sanitizeSettings,
+};
